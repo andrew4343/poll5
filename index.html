@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editable Live Poll Overlay</title>
+<style>
+  body {
+    margin: 0;
+    padding: 10px;
+    background: rgba(0,0,0,0); /* transparent overlay */
+    font-family: Arial, sans-serif;
+  }
+
+  .poll-box {
+    width: 350px;
+    background: rgba(0,0,0,0.3);
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .question {
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+
+  .option {
+    margin: 5px 0;
+    padding: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: #fff;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .option:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  .bar {
+    height: 18px;
+    border-radius: 6px;
+    margin-left: 10px;
+    transition: width 0.5s;
+  }
+
+  .option1 { background: #00ffff; }
+  .option2 { background: #ff00ff; }
+  .option3 { background: #ffd700; }
+  .option4 { background: #00ff00; }
+
+  /* Editable input fields */
+  .controls input {
+    width: 100%;
+    margin: 5px 0;
+    padding: 5px;
+    border-radius: 6px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .controls button {
+    width: 100%;
+    padding: 6px;
+    margin-top: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 6px;
+    border: none;
+    background-color: #00aaff;
+    color: #fff;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="poll-box">
+  <div class="controls">
+    <input type="text" id="question-input" placeholder="Type your question here">
+    <input type="text" id="option1-input" placeholder="Option 1">
+    <input type="text" id="option2-input" placeholder="Option 2">
+    <input type="text" id="option3-input" placeholder="Option 3">
+    <input type="text" id="option4-input" placeholder="Option 4">
+    <button onclick="updatePoll()">Update Poll</button>
+  </div>
+
+  <div class="question" id="question">Your question will appear here</div>
+
+  <div class="option" onclick="vote(0)">Option 1 <div class="bar option1" style="width:0%"></div></div>
+  <div class="option" onclick="vote(1)">Option 2 <div class="bar option2" style="width:0%"></div></div>
+  <div class="option" onclick="vote(2)">Option 3 <div class="bar option3" style="width:0%"></div></div>
+  <div class="option" onclick="vote(3)">Option 4 <div class="bar option4" style="width:0%"></div></div>
+</div>
+
+<script>
+let results = [0,0,0,0];
+
+function updateBars() {
+  const total = results.reduce((a,b)=>a+b,0);
+  const bars = document.querySelectorAll('.bar');
+  bars.forEach((bar,i)=>{
+    const percent = total ? (results[i]/total*100).toFixed(0) : 0;
+    bar.style.width = percent + '%';
+  });
+}
+
+function vote(index) {
+  results[index] += 1;
+  updateBars();
+}
+
+// Function to update poll question and options dynamically
+function updatePoll() {
+  const questionText = document.getElementById('question-input').value || "Your question here";
+  const optionTexts = [
+    document.getElementById('option1-input').value || "Option 1",
+    document.getElementById('option2-input').value || "Option 2",
+    document.getElementById('option3-input').value || "Option 3",
+    document.getElementById('option4-input').value || "Option 4",
+  ];
+
+  document.getElementById('question').textContent = questionText;
+
+  const optionDivs = document.querySelectorAll('.option');
+  optionDivs.forEach((div,i)=>{
+    div.childNodes[0].textContent = optionTexts[i] + " ";
+  });
+
+  // Reset votes
+  results = [0,0,0,0];
+  updateBars();
+}
+
+// Optional: simulate live votes
+setInterval(()=>{
+  const randomIndex = Math.floor(Math.random()*results.length);
+  results[randomIndex] += Math.floor(Math.random()*2);
+  updateBars();
+},3000);
+</script>
+
+</body>
+</html>
